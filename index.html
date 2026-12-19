@@ -66,12 +66,14 @@
             </div>
             <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
             <div class="times"><span id="elapsed">0:00</span><span id="device"></span><span id="duration">0:00</span></div>
+            <a class="spotify-link" id="spotifyLink" href="#" target="_blank" rel="noopener" hidden>Listening on Spotify · Open song ↗</a>
             <p class="message" id="message" hidden></p>
         </section>
 
         <section class="connect" id="connectPanel">
             <button class="spotify-btn" id="loginBtn">Connect Spotify</button>
             <p class="hint" id="hint"></p>
+            <p class="legal">By connecting you agree to the <a href="privacy.html">terms and privacy policy</a>.</p>
         </section>
 
         <div class="spotify-embed" id="spotifyEmbed">
@@ -87,6 +89,7 @@
         </div>
 
         <button class="link-btn" id="logoutBtn" hidden>Disconnect Spotify</button>
+        <p class="legal"><a href="privacy.html">Terms &amp; privacy</a> · Not affiliated with Spotify.</p>
     </main>
 
     <script src="config.js"></script>

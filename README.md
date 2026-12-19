@@ -24,4 +24,6 @@ A retro record-player web project built during my first week of learning HTML, C
 Apps in Spotify's Personal tier need the app owner to have Spotify Premium, and only a few people can sign in.
 Anyone else who wants to use it has to be added under **User Management** in the app's settings.
 
+`privacy.html` has the terms and privacy policy that Spotify requires apps to show users.
+
 **Built with love and vibes.**

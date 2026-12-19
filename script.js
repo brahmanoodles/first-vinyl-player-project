@@ -19,7 +19,7 @@
         'user-read-playback-state',
         'user-modify-playback-state', // play / pause / skip (needs Spotify Premium)
     ].join(' ');
-    const POLL_MS = 3000;           // how often to check Spotify while the tab is open
+    const POLL_MS = 5000;           // how often to check Spotify while the tab is open
     const HIDDEN_POLL_MS = 15000;   // slower when the tab is in the background
     const DEFAULT_VINYL = '#151515';
     const DEFAULT_BG = '#2c1810';
@@ -48,6 +48,7 @@
         duration: $('duration'),
         device: $('device'),
         message: $('message'),
+        spotifyLink: $('spotifyLink'),
         connectPanel: $('connectPanel'),
         loginBtn: $('loginBtn'),
         logoutBtn: $('logoutBtn'),
@@ -150,6 +151,8 @@
     }
 
     function setText(info) {
+        els.spotifyLink.hidden = !(info && info.url);
+        if (info && info.url) els.spotifyLink.href = info.url;
         els.trackName.textContent = info ? info.name : 'Nothing on the platter';
         els.artistName.textContent = info ? info.artist : '';
         els.albumName.textContent = info ? info.album : '';
@@ -462,6 +465,7 @@
                 album: item.show ? item.show.publisher : '',
                 art: images[0] && images[0].url,
                 durationMs: item.duration_ms,
+                url: item.external_urls && item.external_urls.spotify,
             };
         }
         const images = (item.album && item.album.images) || [];
@@ -472,6 +476,7 @@
             album: item.album ? item.album.name : '',
             art: images[0] && images[0].url, // largest image comes first
             durationMs: item.duration_ms,
+            url: item.external_urls && item.external_urls.spotify,
         };
     }
 
