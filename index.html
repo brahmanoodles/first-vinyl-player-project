@@ -7,34 +7,49 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="player-container">
-        <div class="record-player">
-            <!-- Turntable base -->
-            <div class="base">
-                <div class="platter-container">
-                    <!-- Vinyl record -->
-                    <div class="vinyl" id="vinyl">
-                        <div class="label">
-                            <div class="label-text">SIDE A</div>
+    <main class="player-container">
+        <div class="stage">
+            <!-- Album sleeve: shows the cover of whatever is playing -->
+            <div class="sleeve" id="sleeve">
+                <img id="sleeveArt" alt="" hidden>
+                <div class="sleeve-empty" id="sleeveEmpty">
+                    <span>♫</span>
+                    <small>No record</small>
+                </div>
+            </div>
+
+            <div class="deck">
+                <div class="record-player">
+                    <div class="base">
+                        <div class="platter-container">
+                            <!-- The holder does the lift/drop when the song changes; the vinyl inside spins -->
+                            <div class="vinyl-holder" id="vinylHolder">
+                                <div class="vinyl" id="vinyl">
+                                    <div class="grooves"></div>
+                                    <div class="label" id="label">
+                                        <img id="labelArt" alt="" hidden>
+                                        <div class="label-text" id="labelText">SIDE A</div>
+                                    </div>
+                                </div>
+                                <div class="shine"></div>
+                            </div>
+                            <div class="spindle"></div>
                         </div>
-                        <div class="grooves"></div>
+
+                        <div class="tonearm" id="tonearm">
+                            <div class="arm"></div>
+                            <div class="headshell"></div>
+                            <div class="needle"></div>
+                        </div>
+
+                        <div class="rpm-badge" id="rpmBadge">33⅓</div>
                     </div>
-                    
-                    <!-- Center spindle -->
-                    <div class="spindle"></div>
                 </div>
-                
-                <!-- Tonearm -->
-                <div class="tonearm" id="tonearm">
-                    <div class="arm"></div>
-                    <div class="headshell"></div>
-                    <div class="needle"></div>
-                </div>
-                
-                <!-- Controls -->
+
                 <div class="controls">
-                    <button class="btn play-btn" id="playBtn">▶</button>
-                    <button class="btn stop-btn" id="stopBtn">■</button>
+                    <button class="btn small-btn" id="prevBtn" title="Previous" aria-label="Previous track">⏮</button>
+                    <button class="btn play-btn" id="playBtn" title="Play / pause" aria-label="Play or pause">▶</button>
+                    <button class="btn small-btn" id="nextBtn" title="Next" aria-label="Next track">⏭</button>
                     <div class="speed-selector">
                         <button class="speed-btn active" data-speed="33">33</button>
                         <button class="speed-btn" data-speed="45">45</button>
@@ -42,20 +57,39 @@
                 </div>
             </div>
         </div>
-        <div class="spotify-embed">
-    <iframe style="border-radius:12px" 
-            src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4WYpdgoIcn6?utm_source=generator" 
-            width="100%" 
-            height="152" 
-            frameBorder="0" 
-            allowfullscreen="" 
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
-            loading="lazy">
-    </iframe>
-</div>
+
+        <section class="now-playing">
+            <div class="track-info">
+                <div class="track" id="trackName">Nothing on the platter</div>
+                <div class="artist" id="artistName"></div>
+                <div class="album" id="albumName"></div>
+            </div>
+            <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="times"><span id="elapsed">0:00</span><span id="device"></span><span id="duration">0:00</span></div>
+            <p class="message" id="message" hidden></p>
+        </section>
+
+        <section class="connect" id="connectPanel">
+            <button class="spotify-btn" id="loginBtn">Connect Spotify</button>
+            <p class="hint" id="hint"></p>
+        </section>
+
+        <div class="spotify-embed" id="spotifyEmbed">
+            <iframe style="border-radius:12px"
+                    src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4WYpdgoIcn6?utm_source=generator"
+                    width="100%"
+                    height="152"
+                    frameBorder="0"
+                    allowfullscreen=""
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy">
+            </iframe>
         </div>
-    </div>
-    
+
+        <button class="link-btn" id="logoutBtn" hidden>Disconnect Spotify</button>
+    </main>
+
+    <script src="config.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

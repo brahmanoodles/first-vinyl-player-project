@@ -1,24 +1,126 @@
+/* Colours that change with the album. Registering them lets them fade smoothly. */
+@property --vinyl {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #151515;
+}
+@property --bg {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2c1810;
+}
+
+:root {
+    --vinyl: #151515;
+    --bg: #2c1810;
+    --cream: #f4e4c1;
+    --muted: #c4b49d;
+    transition: --vinyl 1s ease, --bg 1.6s ease;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+html {
+    background: #120a07;
+}
+
 body {
-    background: linear-gradient(135deg, #2c1810 0%, #1a0f0a 100%);
+    background: radial-gradient(ellipse at 30% 0%, var(--bg) 0%, #120a07 80%);
+    background-attachment: fixed;
     font-family: 'Courier New', monospace;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    color: #f4e4c1;
+    color: var(--cream);
+    padding: 40px 20px;
 }
 
 .player-container {
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 32px;
     align-items: center;
+    width: 100%;
+    max-width: 900px;
+}
+
+.stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+}
+
+/* ---------- Album sleeve ---------- */
+.sleeve {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #3a2a20;
+    box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+    transform: rotate(-2deg);
+}
+
+.sleeve img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Worn cardboard look on top of the cover */
+.sleeve::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, transparent 35%),
+        radial-gradient(circle at 70% 80%, transparent 55%, rgba(0, 0, 0, 0.25) 100%);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+.sleeve-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: rgba(244, 228, 193, 0.35);
+    border: 3px solid rgba(244, 228, 193, 0.25);
+    margin: 14px;
+}
+
+.sleeve-empty span { font-size: 64px; }
+.sleeve-empty small { letter-spacing: 3px; text-transform: uppercase; }
+
+.sleeve.slide-in {
+    animation: sleeveIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sleeveIn {
+    from { transform: translateX(-40px) rotate(-8deg); opacity: 0; }
+    to   { transform: rotate(-2deg); opacity: 1; }
+}
+
+/* ---------- Turntable ---------- */
+.deck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
 }
 
 .record-player {
@@ -27,137 +129,182 @@ body {
     height: 400px;
 }
 
-/* Base */
 .base {
     width: 100%;
     height: 100%;
     background: linear-gradient(145deg, #3a3a3a 0%, #1a1a1a 100%);
     border-radius: 20px;
-    box-shadow: 
+    box-shadow:
         0 20px 60px rgba(0, 0, 0, 0.8),
         inset 0 2px 5px rgba(255, 255, 255, 0.1);
     position: relative;
-    padding: 40px;
 }
 
-/* Platter (where vinyl sits) */
 .platter-container {
     position: absolute;
     top: 50%;
     left: 40%;
     transform: translate(-50%, -50%);
-    width: 280px;
-    height: 280px;
+    width: 300px;
+    height: 300px;
     background: radial-gradient(circle at 30% 30%, #2a2a2a 0%, #0a0a0a 100%);
     border-radius: 50%;
-    box-shadow: 
+    box-shadow:
         0 10px 30px rgba(0, 0, 0, 0.8),
         inset 0 -5px 15px rgba(0, 0, 0, 0.5);
 }
 
-/* Vinyl Record */
-.vinyl {
+/* Holder: centred on the platter, animates when records are swapped */
+.vinyl-holder {
     position: absolute;
     top: 50%;
     left: 50%;
+    width: 280px;
+    height: 280px;
     transform: translate(-50%, -50%);
-    width: 260px;
-    height: 260px;
-    background: radial-gradient(circle at 30% 30%, #1a1a1a 0%, #000 100%);
+    z-index: 1;
+}
+
+.vinyl-holder.lift {
+    animation: lift 0.45s ease-in forwards;
+}
+
+.vinyl-holder.drop {
+    animation: drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes lift {
+    to { transform: translate(-50%, -50%) translateY(-50px) scale(1.08); opacity: 0; }
+}
+
+@keyframes drop {
+    from { transform: translate(-50%, -50%) translateY(-50px) scale(1.08); opacity: 0; }
+    to   { transform: translate(-50%, -50%); opacity: 1; }
+}
+
+/* The record itself - its colour comes from the album art */
+.vinyl {
+    position: absolute;
+    inset: 0;
     border-radius: 50%;
-    box-shadow: 
+    cursor: pointer;
+    background: radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, var(--vinyl) 80%, black) 0%,
+        var(--vinyl) 40%,
+        color-mix(in srgb, var(--vinyl) 88%, white) 70%,
+        color-mix(in srgb, var(--vinyl) 75%, black) 100%
+    );
+    box-shadow:
         0 5px 20px rgba(0, 0, 0, 0.9),
-        inset 0 0 30px rgba(0, 0, 0, 0.8);
-    transition: transform 0.5s ease;
+        inset 0 0 25px rgba(0, 0, 0, 0.5);
+    animation: spin 1.8s linear infinite;
+    animation-play-state: paused;
 }
 
 .vinyl.spinning {
-    animation: spin 1.8s linear infinite;
-}
-
-.vinyl.spinning.speed-45 {
-    animation: spin 1.3s linear infinite;
+    animation-play-state: running;
 }
 
 @keyframes spin {
-    from { transform: translate(-50%, -50%) rotate(0deg); }
-    to { transform: translate(-50%, -50%) rotate(360deg); }
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
 }
 
-/* Vinyl grooves */
+/* Fine grooves plus a couple of gaps between "tracks" */
 .grooves {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 90%;
-    height: 90%;
+    inset: 3%;
     border-radius: 50%;
-    background: repeating-radial-gradient(
-        circle at center,
-        transparent 0px,
-        transparent 2px,
-        rgba(50, 50, 50, 0.3) 2px,
-        rgba(50, 50, 50, 0.3) 3px
-    );
+    background:
+        radial-gradient(circle, transparent 0 58%, rgba(0, 0, 0, 0.35) 58.4%, transparent 59%,
+                        transparent 74%, rgba(0, 0, 0, 0.35) 74.4%, transparent 75%),
+        repeating-radial-gradient(circle,
+            rgba(0, 0, 0, 0.16) 0 1px,
+            rgba(255, 255, 255, 0.035) 1px 2px,
+            transparent 2px 3px);
 }
 
-/* Center label */
+/* Centre label - shows the album art */
 .label {
     position: absolute;
     top: 50%;
     left: 50%;
+    width: 38%;
+    height: 38%;
     transform: translate(-50%, -50%);
-    width: 80px;
-    height: 80px;
-    background: radial-gradient(circle at 30% 30%, #8b4513 0%, #5c2e0a 100%);
     border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 35% 35%, #d9b98a 0%, #a8814f 100%);
+    box-shadow:
+        0 0 0 3px rgba(0, 0, 0, 0.3),
+        inset 0 0 12px rgba(0, 0, 0, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 
-        0 2px 10px rgba(0, 0, 0, 0.5),
-        inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.label img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .label-text {
-    font-size: 10px;
+    margin-top: -34px;
+    color: #3a2410;
     font-weight: bold;
-    color: #f4e4c1;
-    text-align: center;
-    letter-spacing: 1px;
+    font-size: 13px;
+    letter-spacing: 2px;
 }
 
-/* Spindle (center post) */
+/* Light reflection - stays still while the record spins under it */
+.shine {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(
+        from 20deg,
+        transparent 0deg 30deg,
+        rgba(255, 255, 255, 0.12) 50deg,
+        transparent 75deg 210deg,
+        rgba(255, 255, 255, 0.09) 230deg,
+        transparent 255deg 360deg
+    );
+    -webkit-mask: radial-gradient(circle, transparent 0 20%, #000 21%);
+            mask: radial-gradient(circle, transparent 0 20%, #000 21%);
+}
+
 .spindle {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
     width: 12px;
     height: 12px;
-    background: linear-gradient(145deg, #666 0%, #333 100%);
+    transform: translate(-50%, -50%);
     border-radius: 50%;
-    box-shadow: 
-        0 2px 5px rgba(0, 0, 0, 0.8),
-        inset 0 -1px 2px rgba(255, 255, 255, 0.3);
-    z-index: 10;
+    background: radial-gradient(circle at 30% 30%, #e0e0e0 0%, #777 100%);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    z-index: 3;
+    pointer-events: none;
 }
 
-/* Tonearm */
+/* ---------- Tonearm ---------- */
 .tonearm {
     position: absolute;
-    top: 30%;
-    right: 15%;
+    top: 22%;
+    right: 8%;
     width: 180px;
     height: 20px;
     transform-origin: right center;
-    transition: transform 0.8s ease;
+    transform: rotate(14deg);
+    transition: transform 0.9s ease;
     z-index: 5;
 }
 
 .tonearm.playing {
-    transform: rotate(-25deg);
+    transform: rotate(-22deg);
 }
 
 .arm {
@@ -175,11 +322,11 @@ body {
 .arm::before {
     content: '';
     position: absolute;
-    right: 0;
+    right: -6px;
     top: 50%;
     transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
+    width: 26px;
+    height: 26px;
     background: radial-gradient(circle at 30% 30%, #5a5a5a 0%, #2a2a2a 100%);
     border-radius: 50%;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
@@ -187,7 +334,7 @@ body {
 
 .headshell {
     position: absolute;
-    left: -25px;
+    left: 0;
     top: 50%;
     transform: translateY(-50%);
     width: 30px;
@@ -198,7 +345,7 @@ body {
 
 .needle {
     position: absolute;
-    left: -28px;
+    left: -3px;
     top: 50%;
     transform: translateY(-50%);
     width: 3px;
@@ -207,11 +354,20 @@ body {
     border-radius: 2px;
 }
 
-/* Controls */
-.controls {
+.rpm-badge {
     position: absolute;
-    bottom: 30px;
-    right: 40px;
+    bottom: 22px;
+    right: 26px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #888;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 3px 8px;
+}
+
+/* ---------- Controls ---------- */
+.controls {
     display: flex;
     gap: 15px;
     align-items: center;
@@ -223,41 +379,49 @@ body {
     border: none;
     border-radius: 50%;
     background: linear-gradient(145deg, #4a4a4a 0%, #2a2a2a 100%);
-    color: #f4e4c1;
+    color: var(--cream);
     font-size: 20px;
     cursor: pointer;
-    box-shadow: 
+    box-shadow:
         0 4px 10px rgba(0, 0, 0, 0.6),
         inset 0 1px 2px rgba(255, 255, 255, 0.1);
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .btn:hover {
     transform: translateY(-2px);
-    box-shadow: 
+    box-shadow:
         0 6px 15px rgba(0, 0, 0, 0.8),
         inset 0 1px 2px rgba(255, 255, 255, 0.2);
 }
 
 .btn:active {
     transform: translateY(0);
-    box-shadow: 
-        0 2px 5px rgba(0, 0, 0, 0.6),
-        inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    transform: none;
 }
 
 .play-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 22px;
     background: linear-gradient(145deg, #2a5a2a 0%, #1a3a1a 100%);
 }
 
-.stop-btn {
-    background: linear-gradient(145deg, #5a2a2a 0%, #3a1a1a 100%);
+.small-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 15px;
 }
 
-/* Speed selector */
 .speed-selector {
     display: flex;
     gap: 5px;
+    margin-left: 10px;
 }
 
 .speed-btn {
@@ -280,39 +444,138 @@ body {
 
 .speed-btn.active {
     background: #4a4a4a;
-    color: #f4e4c1;
-    border-color: #f4e4c1;
+    color: var(--cream);
+    border-color: var(--cream);
 }
 
-/* Now Playing Info */
+/* ---------- Now playing ---------- */
 .now-playing {
     text-align: center;
-    padding: 20px;
+    padding: 20px 28px;
     background: rgba(0, 0, 0, 0.3);
-    border-radius: 10px;
-    min-width: 300px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 560px;
 }
 
 .track-info {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-}
-
-.artist {
-    font-size: 24px;
-    font-weight: bold;
-    color: #f4e4c1;
-}
-
-.album {
-    font-size: 18px;
-    color: #c4b49d;
-    font-style: italic;
+    gap: 6px;
 }
 
 .track {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--cream);
+}
+
+.artist {
+    font-size: 18px;
+    color: var(--muted);
+}
+
+.album {
     font-size: 14px;
     color: #a49d8d;
-    margin-top: 10px;
+    font-style: italic;
+}
+
+.progress {
+    margin-top: 16px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(244, 228, 193, 0.15);
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: color-mix(in srgb, var(--vinyl) 50%, var(--cream));
+}
+
+.times {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #8f8676;
+}
+
+.message {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #f0b08a;
+}
+
+/* ---------- Connect ---------- */
+.connect {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    max-width: 560px;
+}
+
+.spotify-btn {
+    background: #1db954;
+    color: #000;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 32px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.spotify-btn:hover {
+    background: #1ed760;
+    transform: scale(1.03);
+}
+
+.hint {
+    font-size: 13px;
+    color: #a49d8d;
+    line-height: 1.5;
+}
+
+.hint code {
+    color: var(--cream);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 1px 6px;
+    border-radius: 4px;
+    word-break: break-all;
+}
+
+.spotify-embed {
+    width: 100%;
+    max-width: 560px;
+}
+
+.link-btn {
+    background: none;
+    border: none;
+    color: #8f8676;
+    font-family: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 560px) {
+    .record-player { zoom: 0.68; }
+    .sleeve { width: 220px; height: 220px; }
+    .stage { gap: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vinyl-holder.lift, .vinyl-holder.drop, .sleeve.slide-in { animation-duration: 0.01s; }
 }
